@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "CV Generator WASM",
+  "version": "1.0.0",
+  "description": "Générez un CV adapté à chaque offre d'emploi grâce à un LLM tournant 100% en local via WebGPU. Aucun backend, aucune clé API.",
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "downloads"
+  ],
+
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "CV Generator WASM"
+  },
+
+  "background": {
+    "service_worker": "service_worker.js",
+    "type": "module"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/onboarding/onboarding.html",
+        "assets/*",
+        "chunks/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+
+  "minimum_chrome_version": "113"
+}
