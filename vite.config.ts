@@ -24,52 +24,43 @@ function copyManifest(): Plugin {
 
 export default defineConfig({
   plugins: [
-    
-    
-    
     solid({
-      extensions: ['.ts', '.tsx'],
+      extensions: [".ts", ".tsx"],
     }),
     copyManifest(),
   ],
 
   build: {
     rollupOptions: {
-      
       input: {
-        
-        popup: resolve(__dirname, 'src/popup/popup.html'),
-        onboarding: resolve(__dirname, 'src/onboarding/onboarding.html'),
-        
-        content: resolve(__dirname, 'src/content/content.ts'),
-        service_worker: resolve(__dirname, 'src/background/service_worker.ts'),
+        popup: resolve(__dirname, "src/popup/popup.html"),
+        onboarding: resolve(__dirname, "src/onboarding/onboarding.html"),
+        options: resolve(__dirname, "src/options/options.html"),
+
+        content: resolve(__dirname, "src/content/content.ts"),
+        service_worker: resolve(__dirname, "src/background/service_worker.ts"),
       },
       output: {
-        
         entryFileNames: (chunk) => {
-          
-          if (chunk.name === 'service_worker') return 'service_worker.js'
-          if (chunk.name === 'content') return 'content.js'
-          
-          return 'assets/[name]-[hash].js'
+          if (chunk.name === "service_worker") return "service_worker.js";
+          if (chunk.name === "content") return "content.js";
+
+          return "assets/[name]-[hash].js";
         },
-        chunkFileNames: 'chunks/[name]-[hash].js',
-        assetFileNames: 'assets/[name][extname]',
+        chunkFileNames: "chunks/[name]-[hash].js",
+        assetFileNames: "assets/[name][extname]",
       },
     },
 
-    outDir: 'dist',
+    outDir: "dist",
     emptyOutDir: true,
 
-    
-    target: 'esnext',
+    target: "esnext",
 
-    
     minify: false,
   },
 
-  
   optimizeDeps: {
-    exclude: ['@mlc-ai/web-llm'],
+    exclude: ["@mlc-ai/web-llm"],
   },
-})
+});

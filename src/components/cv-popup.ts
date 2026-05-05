@@ -17,14 +17,17 @@ customElement('cv-popup', {}, () => {
   const [adaptedCV, setAdaptedCV] = createSignal<AdaptedCV | null>(null)
   const [selectedStyle, setSelectedStyle] = createSignal<CVStyle>('classic')
   const [pageContext, setPageContext] = createSignal<PageContext | null>(null)
+  const [apiKeyMissing, setApiKeyMissing] = createSignal(false)
 
-  const [hasWebGPU, setHasWebGPU] = createSignal(true)
+  const openSettings = () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/options/options.html') })
+  }
 
   onMount(async () => {
-    
-    if (!navigator.gpu) {
-      setHasWebGPU(false)
-    }
+
+    chrome.storage.sync.get('apiKey', (data) => {
+      setApiKeyMissing(!data.apiKey)
+    })
 
     
     chrome.storage.local.get('profile', (data) => {
@@ -90,19 +93,16 @@ customElement('cv-popup', {}, () => {
     })
   }
 
-  const downloadPdf = async () => {
+  const downloadPdf = () => {
     const p = profile()
     const a = adaptedCV()
     if (!p || !a) return
-    const pdfGenerator = buildPdf(p, a, selectedStyle())
-    
-    pdfGenerator.getBlob((blob: Blob) => {
-      const url = URL.createObjectURL(blob)
-      chrome.downloads.download({
-        url,
-        filename: `CV_${p.identity.firstName}_${p.identity.lastName}.pdf`
-      })
-    })
+    const filename = `CV_${p.identity.firstName}_${p.identity.lastName}.pdf`
+    try {
+      buildPdf(p, a, selectedStyle()).download(filename)
+    } catch (err) {
+      console.error('PDF error:', err)
+    }
   }
 
   return (
@@ -119,6 +119,7 @@ customElement('cv-popup', {}, () => {
         }
         nav {
           display: flex;
+          align-items: stretch;
           background: white;
           border-bottom: 1px solid #e5e7eb;
         }
@@ -136,6 +137,41 @@ customElement('cv-popup', {}, () => {
         button.tab.active {
           color: #2563eb;
           border-bottom-color: #2563eb;
+        }
+        button.settings-btn {
+          padding: 0 12px;
+          background: none;
+          border: none;
+          border-left: 1px solid #e5e7eb;
+          font-size: 16px;
+          cursor: pointer;
+          color: #6b7280;
+          transition: color 0.15s, background 0.15s;
+        }
+        button.settings-btn:hover { background: #f3f4f6; color: #2563eb; }
+        .setup-banner {
+          background: #eff6ff;
+          border: 1px solid #bfdbfe;
+          border-radius: 8px;
+          padding: 12px 14px;
+          margin-bottom: 16px;
+          font-size: 13px;
+          color: #1d4ed8;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .setup-banner button {
+          margin-left: auto;
+          padding: 6px 12px;
+          background: #2563eb;
+          color: white;
+          border: none;
+          border-radius: 6px;
+          font-size: 12px;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
         }
         .content {
           flex: 1;
@@ -173,15 +209,17 @@ customElement('cv-popup', {}, () => {
         <button class="tab" classList={{active: activeTab() === 'generate'}} onClick={() => setActiveTab('generate')}>Générer</button>
         <button class="tab" classList={{active: activeTab() === 'profile'}} onClick={() => setActiveTab('profile')}>Mon profil</button>
         <button class="tab" classList={{active: activeTab() === 'about'}} onClick={() => setActiveTab('about')}>À propos</button>
+        <button class="settings-btn" title="Configurer la clé API" onClick={openSettings}>⚙️</button>
       </nav>
 
       <div class="content">
         
         {}
         <Show when={activeTab() === 'generate'}>
-          <Show when={!hasWebGPU()}>
-            <div class="error-box">
-              ⚠️ WebGPU non détecté. Assurez-vous d'utiliser Chrome 113+ et activez <code>chrome://flags/#enable-unsafe-webgpu</code> si nécessaire.
+          <Show when={apiKeyMissing()}>
+            <div class="setup-banner">
+              <span>⚠️ Clé API non configurée</span>
+              <button onClick={openSettings}>Configurer →</button>
             </div>
           </Show>
 
@@ -206,7 +244,7 @@ customElement('cv-popup', {}, () => {
           </Show>
 
           <Show when={modelStatus().state === 'generating'}>
-            <p style="text-align:center;font-size:13px;color:#6b7280;">Le LLM réfléchit... Cela peut prendre quelques dizaines de secondes.</p>
+            <p style="text-align:center;font-size:13px;color:#6b7280;">Appel en cours… Cela peut prendre quelques secondes.</p>
           </Show>
 
           <Show when={adaptedCV()}>
@@ -232,11 +270,14 @@ customElement('cv-popup', {}, () => {
 
         {}
         <Show when={activeTab() === 'about'}>
-          <h2 style="font-size:16px;">CV Generator WASM</h2>
-          <p style="font-size:13px;color:#4b5563;">
-            Version 1.0.0<br/>
-            Cette extension utilise WebGPU et WebLLM pour faire tourner le modèle <strong>Phi-3.5-mini-instruct</strong> entièrement hors ligne dans votre navigateur.
+          <h2 style="font-size:16px;">CV Generator AI</h2>
+          <p style="font-size:13px;color:#4b5563;margin-bottom:12px;">
+            Version 1.1.0<br/>
+            Cette extension utilise un LLM cloud (OpenAI, Anthropic ou Gemini) via votre clé API personnelle.
           </p>
+          <button class="btn-main" style="background:white;color:#2563eb;border:1px solid #2563eb;" onClick={openSettings}>
+            ⚙️ Configurer la clé API
+          </button>
         </Show>
       </div>
     </>

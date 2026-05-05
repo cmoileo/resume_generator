@@ -1,8 +1,9 @@
 import pdfMake from 'pdfmake/build/pdfmake'
-import * as pdfFonts from 'pdfmake/build/vfs_fonts'
-import type { UserProfile, AdaptedCV, CVStyle } from "../types/index"
+import vfsFonts from "pdfmake/build/vfs_fonts";
+import type { UserProfile, AdaptedCV, CVStyle } from "../types/index";
 
-;(pdfMake as any).vfs = pdfFonts
+// CJS interop: Vite may wrap the default export
+(pdfMake as any).vfs = (vfsFonts as any).default ?? vfsFonts;
 
 export function buildPdf(profile: UserProfile, adapted: AdaptedCV, styleName: CVStyle) {
   const titleColor = styleName === 'modern' ? '#2563EB' : '#111827'

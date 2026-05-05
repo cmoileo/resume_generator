@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@mlc-ai/web-llm": "^0.2.73",
     "diff-match-patch": "^1.0.5",
     "pdfmake": "^0.3.7",
     "solid-element": "^1.8.0",

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV Generator – Configuration IA</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #f9fafb;
+        color: #111827;
+        padding: 40px 20px;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      p.subtitle {
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 32px;
+      }
+      .field {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 6px;
+      }
+      select, input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        background: #fff;
+        color: #111827;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+      select:focus, input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+      input[type="password"] {
+        font-family: monospace;
+        letter-spacing: 0.05em;
+      }
+      .hint {
+        font-size: 12px;
+        color: #9ca3af;
+        margin-top: 4px;
+      }
+      .hint a {
+        color: #2563eb;
+        text-decoration: none;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+        margin-top: 8px;
+      }
+      button:hover { background: #1d4ed8; }
+      button:active { background: #1e40af; }
+      #status {
+        display: block;
+        margin-top: 14px;
+        font-size: 13px;
+        text-align: center;
+        min-height: 20px;
+      }
+      .status-ok { color: #16a34a; }
+      .status-err { color: #dc2626; }
+    </style>
+  </head>
+  <body>
+    <h1>Configuration IA</h1>
+    <p class="subtitle">Renseignez votre clé API pour activer la génération de CV adaptée.</p>
+
+    <div class="field">
+      <label for="provider">Fournisseur</label>
+      <select id="provider">
+        <option value="openrouter">OpenRouter (tous les modèles, clé unique)</option>
+        <option value="openai">OpenAI (GPT)</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="gemini">Google Gemini</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="api-key">Clé API</label>
+      <input type="password" id="api-key" placeholder="Collez votre clé ici…" autocomplete="off" />
+      <p class="hint" id="key-hint">
+        Obtenez une clé sur <a id="key-link" href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="model">Modèle</label>
+      <select id="model"></select>
+    </div>
+
+    <button id="save-btn">Sauvegarder</button>
+    <span id="status"></span>
+
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

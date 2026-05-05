@@ -1,15 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "CV Generator WASM",
-  "version": "1.0.0",
-  "description": "Générez un CV adapté à chaque offre d'emploi grâce à un LLM tournant 100% en local via WebGPU. Aucun backend, aucune clé API.",
+  "name": "CV Generator AI",
+  "version": "1.1.0",
+  "description": "Générez un CV adapté à chaque offre d'emploi grâce à un LLM cloud (OpenAI, Anthropic, Gemini) via votre clé API.",
 
-  "permissions": [
-    "storage",
-    "activeTab",
-    "scripting",
-    "downloads"
+  "permissions": ["storage", "activeTab", "scripting", "downloads"],
+
+  "host_permissions": [
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://openrouter.ai/*"
   ],
+
+  "options_page": "src/options/options.html",
 
   "action": {
     "default_popup": "src/popup/popup.html",
@@ -25,6 +29,7 @@
     {
       "resources": [
         "src/onboarding/onboarding.html",
+        "src/options/options.html",
         "assets/*",
         "chunks/*"
       ],
@@ -33,7 +38,7 @@
   ],
 
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+    "extension_pages": "script-src 'self'; object-src 'self'"
   },
 
   "minimum_chrome_version": "113"
